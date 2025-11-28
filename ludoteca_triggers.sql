@@ -2,23 +2,6 @@
 Triggers
 */
 
-delimiter //
-create trigger trg_before_insert_prestamo_juego
-before insert on prestamo_juego
-for each row
-begin
-	declare stock_actual int;
-    select stock_disponible into stock_actual from juego where id_juego = new.id_juego for update;
-    if stock_actual is null then
-		signal sqlstate '45000' set message_text = 'Juego no encontrado';
-	end if;
-    if stock_actual < new.cantidad then
-		signal sqlstate '45000' set message_text = 'No hay mas stock';
-	end if;
-    
-    update juego set stock_disponible = stock_disponible - new.cantidad where id_juego = new.id_juego;
-end//
-delimiter ;
 
 delimiter //
 create trigger trg_before_delete_prestamo_juego
